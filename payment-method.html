@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Payment Method - Traditional & Artisan Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f5f0;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c5530 0%, #5a8c5a 100%);
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+        
+        header h1 {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .back-to-shop {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+        
+        .back-to-shop:hover {
+            opacity: 0.8;
+        }
+        
+        .checkout-progress {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            padding: 0 20px;
+        }
+        
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex: 1;
+            max-width: 200px;
+        }
+        
+        .progress-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 60%;
+            width: 80%;
+            height: 3px;
+            background-color: #ddd;
+            z-index: 1;
+        }
+        
+        .progress-step.active:not(:last-child)::after {
+            background-color: #4caf50;
+        }
+        
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            color: #777;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            z-index: 2;
+            position: relative;
+        }
+        
+        .progress-step.active .step-circle {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .step-label {
+            font-weight: 600;
+            color: #777;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .progress-step.active .step-label {
+            color: #2c5530;
+        }
+        
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .order-summary {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .payment-methods {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .section-title {
+            color: #2c5530;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e8f5e9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .order-items {
+            margin-bottom: 20px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .order-items::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .order-items::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .order-items::-webkit-scrollbar-thumb {
+            background: #4caf50;
+            border-radius: 10px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+        
+        .item-quantity {
+            color: #777;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        
+        .item-price {
+            font-weight: 700;
+            color: #2c5530;
+            font-size: 0.95rem;
+        }
+        
+        .order-total {
+            background-color: #f1f8e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .total-amount {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2c5530;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #c8e6c9;
+        }
+        
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .payment-option {
+            border: 2px solid #e8f5e9;
+            border-radius: 10px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .payment-option:hover {
+            border-color: #4caf50;
+            background-color: #f9fdf9;
+        }
+        
+        .payment-option.selected {
+            border-color: #4caf50;
+            background-color: #f1f8e9;
+            box-shadow: 0 5px 10px rgba(76, 175, 80, 0.1);
+        }
+        
+        .payment-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .payment-icon.razorpay {
+            background: linear-gradient(135deg, #2196f3 0%, #0d47a1 100%);
+        }
+        
+        .payment-icon.cod {
+            background: linear-gradient(135deg, #ff9800 0%, #e65100 100%);
+        }
+        
+        .payment-details {
+            flex: 1;
+        }
+        
+        .payment-details h3 {
+            color: #2c5530;
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+        }
+        
+        .payment-details p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .check-icon {
+            color: #4caf50;
+            font-size: 1.2rem;
+            opacity: 0;
+        }
+        
+        .payment-option.selected .check-icon {
+            opacity: 1;
+        }
+        
+        .payment-action {
+            margin-top: 25px;
+        }
+        
+        .btn-continue {
+            width: 100%;
+            background: linear-gradient(135deg, #4caf50 0%, #2c5530 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-continue:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(44, 85, 48, 0.2);
+        }
+        
+        .btn-continue:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-continue:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .secure-payment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            color: #4caf50;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            background-color: #2c5530;
+            color: white;
+            border-radius: 15px 15px 0 0;
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+                padding: 0 60px;
+            }
+            
+            .back-to-shop {
+                position: static;
+                display: inline-block;
+                margin-bottom: 15px;
+            }
+            
+            .checkout-progress {
+                margin: 20px 0;
+            }
+            
+            .step-label {
+                font-size: 0.8rem;
+            }
+            
+            .order-summary, .payment-methods {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .payment-option {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .payment-details {
+                text-align: center;
+            }
+            
+            .step-circle {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+            
+            .progress-step:not(:last-child)::after {
+                top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="products.html" class="back-to-shop">
+                <i class="fas fa-arrow-left"></i> Back to Shop
+            </a>
+            <h1><i class="fas fa-lock"></i> Checkout</h1>
+            <p>Complete your purchase in 3 easy steps</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Checkout Progress -->
+        <div class="checkout-progress">
+            <div class="progress-step active">
+                <div class="step-circle">1</div>
+                <div class="step-label">Payment Method</div>
+            </div>
+            <div class="progress-step">
+                <div class="step-circle">2</div>
+                <div class="step-label">Delivery Address</div>
+            </div>
+            <div class="progress-step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+        </div>
+        
+        <div class="checkout-container">
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <h2 class="section-title">
+                    <i class="fas fa-receipt"></i> Order Summary
+                </h2>
+                
+                <div class="order-items" id="order-items">
+                    <!-- Order items will be loaded here -->
+                </div>
+                
+                <div class="order-total">
+                    <div class="total-line">
+                        <span>Subtotal:</span>
+                        <span>₹<span id="subtotal">0</span></span>
+                    </div>
+                    <div class="total-line">
+                        <span>Shipping:</span>
+                        <span>₹<span id="shipping">50</span></span>
+                    </div>
+                    <div class="total-line">
+                        <span>GST (18%):</span>
+                        <span>₹<span id="tax">0</span></span>
+                    </div>
+                    <div class="total-line">
+                        <span>COD Fee:</span>
+                        <span>₹<span id="cod-fee">0</span></span>
+                    </div>
+                    <div class="total-line total-amount">
+                        <span>Total Amount:</span>
+                        <span>₹<span id="total-amount">0</span></span>
+                    </div>
+                </div>
+                
+                <div class="secure-payment">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>100% Secure Payment</span>
+                </div>
+            </div>
+            
+            <!-- Payment Methods -->
+            <div class="payment-methods">
+                <h2 class="section-title">
+                    <i class="fas fa-credit-card"></i> Select Payment Method
+                </h2>
+                
+                <div class="payment-options">
+                    <!-- Razorpay Integrated Option -->
+                    <div class="payment-option selected" data-method="razorpay">
+                        <div class="payment-icon razorpay">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="payment-details">
+                            <h3>Online Payment</h3>
+                            <p>Pay now using Credit/Debit Cards, UPI, Wallets, Net Banking</p>
+                            <small style="color: #4caf50; font-weight: 600;">No convenience fee</small>
+                        </div>
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </div>
+                    
+                    <!-- Cash on Delivery Option -->
+                    <div class="payment-option" data-method="cod">
+                        <div class="payment-icon cod">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="payment-details">
+                            <h3>Cash on Delivery</h3>
+                            <p>Pay when you receive your order</p>
+                            <small style="color: #ff9800; font-weight: 600;">₹50 convenience fee applies</small>
+                        </div>
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="payment-action">
+                    <button class="btn-continue" id="continue-button">
+                        <i class="fas fa-arrow-right"></i> Continue to Address
+                    </button>
+                </div>
+                
+                <div class="secure-payment">
+                    <i class="fas fa-lock"></i>
+                    <span>Powered by Razorpay - India's Most Trusted Payment Gateway</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>© 2023 Traditional & Artisan Marketplace. All rights reserved.</p>
+            <p style="margin-top: 10px; font-size: 0.9rem; opacity: 0.8;">
+                <i class="fas fa-shield-alt"></i> Your payment details are encrypted and secure
+            </p>
+        </div>
+    </footer>
+    
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Order data from localStorage
+        let cartItems = [];
+        let subtotal = 0;
+        let tax = 0;
+        let shipping = 50;
+        let codFee = 50;
+        let totalAmount = 0;
+        let selectedPaymentMethod = 'razorpay';
+        
+        // Load order data from localStorage
+        function loadOrderData() {
+            try {
+                // Get cart data from localStorage
+                const cartData = localStorage.getItem('cartItems');
+                const cartTotal = localStorage.getItem('cartTotal');
+                
+                if (cartData && cartTotal) {
+                    cartItems = JSON.parse(cartData);
+                    subtotal = parseInt(cartTotal);
+                    
+                    if (cartItems.length === 0) {
+                        window.location.href = 'products.html';
+                        return;
+                    }
+                    
+                    // Calculate tax (18% GST)
+                    tax = Math.round(subtotal * 0.18);
+                    
+                    // Calculate total for Razorpay (no COD fee)
+                    totalAmount = subtotal + tax + shipping;
+                    
+                    // Display order summary
+                    displayOrderSummary();
+                    
+                    // Update payment amounts
+                    updatePaymentAmounts();
+                } else {
+                    // No cart data found, redirect to shop
+                    window.location.href = 'products.html';
+                }
+            } catch (error) {
+                console.error('Error loading order data:', error);
+                window.location.href = 'products.html';
+            }
+        }
+        
+        // Display order summary
+        function displayOrderSummary() {
+            const orderItemsContainer = document.getElementById('order-items');
+            orderItemsContainer.innerHTML = '';
+            
+            if (cartItems.length === 0) {
+                return;
+            }
+            
+            // Group items by product ID
+            const itemCounts = {};
+            cartItems.forEach(item => {
+                if (!itemCounts[item.id]) {
+                    itemCounts[item.id] = { ...item, quantity: 0 };
+                }
+                itemCounts[item.id].quantity++;
+            });
+            
+            // Display grouped items
+            Object.values(itemCounts).forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                
+                const orderItem = document.createElement('div');
+                orderItem.className = 'order-item';
+                orderItem.innerHTML = `
+                    <div>
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-quantity">Quantity: ${item.quantity}</div>
+                    </div>
+                    <div class="item-price">₹${itemTotal}</div>
+                `;
+                
+                orderItemsContainer.appendChild(orderItem);
+            });
+            
+            // Update totals
+            updatePaymentAmounts();
+        }
+        
+        // Update payment amounts based on selected method
+        function updatePaymentAmounts() {
+            const isCOD = selectedPaymentMethod === 'cod';
+            const finalTotal = isCOD ? totalAmount + codFee : totalAmount;
+            
+            document.getElementById('subtotal').textContent = subtotal;
+            document.getElementById('tax').textContent = tax;
+            document.getElementById('cod-fee').textContent = isCOD ? codFee : '0';
+            document.getElementById('total-amount').textContent = finalTotal;
+        }
+        
+        // Setup payment method selection
+        function setupPaymentMethods() {
+            const paymentOptions = document.querySelectorAll('.payment-option');
+            
+            paymentOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    // Remove selected class from all options
+                    paymentOptions.forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked option
+                    option.classList.add('selected');
+                    
+                    // Get selected payment method
+                    selectedPaymentMethod = option.getAttribute('data-method');
+                    
+                    // Update payment amounts
+                    updatePaymentAmounts();
+                });
+            });
+        }
+        
+        // Save payment method and proceed to address page
+        async function proceedToAddress() {
+            if (!(await window.requireAuth())) return;
+
+            if (cartItems.length === 0) {
+                alert('Your cart is empty!');
+                window.location.href = 'products.html';
+                return;
+            }
+            
+            // Save payment method to localStorage
+            const checkoutData = {
+                paymentMethod: selectedPaymentMethod,
+                subtotal: subtotal,
+                tax: tax,
+                shipping: shipping,
+                codFee: selectedPaymentMethod === 'cod' ? codFee : 0,
+                total: selectedPaymentMethod === 'cod' ? totalAmount + codFee : totalAmount
+            };
+            
+            localStorage.setItem('checkoutData', JSON.stringify(checkoutData));
+            
+            // Redirect to address page
+            window.location.href = 'payment-address.html';
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Continue button
+            document.getElementById('continue-button').addEventListener('click', proceedToAddress);
+        }
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOrderData();
+            setupPaymentMethods();
+            setupEventListeners();
+        });
+    </script>
+</body>
+</html>

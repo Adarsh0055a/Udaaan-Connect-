@@ -1,0 +1,7 @@
+project_id = "fbpyqgopdhzfhxajvmql"
+
+[functions.payments]
+verify_jwt = true
+
+[functions.razorpay-webhook]
+verify_jwt = false
